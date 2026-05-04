@@ -15,6 +15,9 @@ def build_ydl_opts(
         "outtmpl": os.path.join(output_dir, "%(title)s.%(ext)s"),
         "merge_output_format": "mp4",
         "noplaylist": True,
+        "cookiesfrombrowser": ("chrome",),
+        "js_runtimes": {"node": {}},
+        "remote_components": ("ejs:github",),
     }
 
     if audio_only:
