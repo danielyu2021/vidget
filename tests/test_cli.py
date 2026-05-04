@@ -77,3 +77,33 @@ def test_download_failure_exits_nonzero(runner):
          patch("vidget.cli.download", return_value=False):
         result = runner.invoke(main, ["https://youtube.com/watch?v=abc"])
         assert result.exit_code != 0
+
+
+def test_batch_failure_exits_nonzero(runner, tmp_path):
+    url_file = tmp_path / "urls.txt"
+    url_file.write_text("https://youtube.com/watch?v=abc\nhttps://youtube.com/watch?v=def\n")
+    with patch("vidget.cli.check_ffmpeg", return_value=True), \
+         patch("vidget.cli.download_batch", return_value=(1, 1)):
+        result = runner.invoke(main, ["--batch", str(url_file)])
+        assert result.exit_code != 0
+        assert "1 succeeded" in result.output
+        assert "1 failed" in result.output
+
+
+def test_lang_without_subs_is_accepted(runner):
+    with patch("vidget.cli.check_ffmpeg", return_value=True), \
+         patch("vidget.cli.download", return_value=True) as mock_dl:
+        result = runner.invoke(main, ["https://youtube.com/watch?v=abc", "--lang", "zh"])
+        assert result.exit_code == 0
+        assert mock_dl.call_args.kwargs["lang"] == "zh"
+        assert mock_dl.call_args.kwargs["subs"] is False
+
+
+def test_batch_audio_flag_forwarded(runner, tmp_path):
+    url_file = tmp_path / "urls.txt"
+    url_file.write_text("https://youtube.com/watch?v=abc\n")
+    with patch("vidget.cli.check_ffmpeg", return_value=True), \
+         patch("vidget.cli.download_batch", return_value=(1, 0)) as mock_batch:
+        result = runner.invoke(main, ["--batch", str(url_file), "--audio"])
+        assert result.exit_code == 0
+        assert mock_batch.call_args.kwargs["audio_only"] is True
