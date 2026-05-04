@@ -1,20 +1,8 @@
 import pytest
 from pathlib import Path
-from vidget.utils import sanitize_filename, read_urls_from_file, check_ffmpeg
+from vidget.utils import read_urls_from_file, check_ffmpeg
 import shutil
 from unittest.mock import patch
-
-
-def test_sanitize_filename_removes_illegal_chars():
-    assert sanitize_filename('hello: world/foo\\bar') == 'hello world_foo_bar'
-
-
-def test_sanitize_filename_preserves_normal():
-    assert sanitize_filename('My Video (2024)') == 'My Video (2024)'
-
-
-def test_sanitize_filename_trims_whitespace():
-    assert sanitize_filename('  spaces  ') == 'spaces'
 
 
 def test_read_urls_from_file(tmp_path):
@@ -32,16 +20,6 @@ def test_read_urls_from_file_missing(tmp_path):
 def test_check_ffmpeg_returns_bool():
     result = check_ffmpeg()
     assert isinstance(result, bool)
-
-
-def test_sanitize_filename_strips_leading_trailing_underscores():
-    # A name starting with / should not produce a leading underscore
-    assert sanitize_filename('/video') == 'video'
-    assert sanitize_filename('video/') == 'video'
-
-
-def test_sanitize_filename_empty_string():
-    assert sanitize_filename('') == ''
 
 
 def test_read_urls_from_file_empty(tmp_path):

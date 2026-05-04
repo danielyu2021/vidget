@@ -1,15 +1,5 @@
-import re
 import shutil
 from pathlib import Path
-
-
-def sanitize_filename(name: str) -> str:
-    """Remove characters illegal in filenames and trim whitespace."""
-    name = name.strip()
-    name = re.sub(r'[/\\]', '_', name)
-    name = re.sub(r'[:<>"|?*]', '', name)
-    name = re.sub(r'\s+', ' ', name)
-    return name.strip('_').strip()
 
 
 def read_urls_from_file(path: str) -> list[str]:
