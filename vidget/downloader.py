@@ -54,6 +54,8 @@ def _make_progress_hook():
             )
         elif d["status"] == "finished":
             print()  # newline after progress line
+        elif d["status"] == "error":
+            print()
     return hook
 
 
@@ -66,7 +68,7 @@ def download(url: str, output_dir: str, audio_only: bool, subs: bool, lang: Opti
         with yt_dlp.YoutubeDL(opts) as ydl:
             ydl.download([url])
         return True
-    except yt_dlp.utils.DownloadError as e:
+    except yt_dlp.utils.YoutubeDLError as e:
         print(f"\n  Error: {e}", file=sys.stderr)
         return False
 
