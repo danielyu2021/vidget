@@ -30,7 +30,9 @@ def build_ydl_opts(
             }
         ]
     else:
-        opts["format"] = "bestvideo+bestaudio/best"
+        # Prefer H.264 (avc1) for broad compatibility (e.g. QuickTime, iOS).
+        # Falls back to best VP9/AV1 if no H.264 is available.
+        opts["format"] = "bestvideo[vcodec^=avc1]+bestaudio/bestvideo+bestaudio/best"
 
     if subs:
         opts["writesubtitles"] = True
